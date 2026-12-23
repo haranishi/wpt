@@ -13,7 +13,9 @@
     var win;
     try {
       win = window.open();
-      var url = 'SUBRESOURCE_PREFIX:&dispatch=fetch_file&path=fetch/connection-pool/resources/network-partition-checker.html&sandbox=true';
+      // Don't check partition of this request. It is made by this iframe rather than by the new
+      // tab, so it has the same network partition key in both of the test's iframes.
+      var url = 'SUBRESOURCE_PREFIX:&dispatch=fetch_file&path=fetch/connection-pool/resources/network-partition-checker.html&sandbox=true&nocheck_partition=true';
       var response = await fetch(url, {credentials: 'omit', mode: 'cors'});
       win.document.write(await response.text());
     } catch (e) {

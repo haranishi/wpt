@@ -25,7 +25,7 @@ def main(request, response):
     test_failed = False
     request_count = 0;
     connection_count = 0;
-    if request.GET.first(b"nocheck_partition", None) != b"True":
+    if request.GET.first(b"nocheck_partition", None) != b"true":
         # Need to grab the lock to access the Stash, since requests are made in parallel.
         with stash.lock:
             # Don't use server hostname here, since H2 allows multiple hosts to reuse a connection.
