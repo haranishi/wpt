@@ -16,6 +16,9 @@
 </head>
 <body>
   <script>
+    // Don't let the harness complete before the iframe's tests are fetched.
+    setup({explicit_done: true});
+
     document.body.onload = async () => {
       const iframe = document.createElement("iframe");
       iframe.src = new URL(
@@ -24,7 +27,8 @@
       );
       document.body.appendChild(iframe);
       await new Promise(r => iframe.onload = r);
-      await fetch_tests_from_window(iframe.contentWindow);
+      fetch_tests_from_window(iframe.contentWindow);
+      done();
     };
 
     promise_test(async (t) => {
