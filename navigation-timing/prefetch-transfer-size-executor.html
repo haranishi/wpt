@@ -30,8 +30,13 @@
       });
     }
 
+    // The navigation is answered from the prefetch cache, so it can unload the
+    // executor before the executor has sent the result of this function. Use
+    // executor.suspend() to navigate only after the result has been sent.
     const navigateToPrefetchedUrl = (url) => {
-      document.location.href = url;
+      executor.suspend(() => {
+        document.location.href = url;
+      });
     }
 
     const getTransferSize = () => window.performance.getEntriesByType('navigation')[0].transferSize;
