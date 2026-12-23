@@ -141,13 +141,17 @@ scheme host and port.""")
                                       help="Maximum number of tests a subsuite can have to be treated as small subsuite."
                                       "Tests from a small subsuite will be grouped in one group.")
     test_selection_group.add_argument("--include", action="append",
-                                      help="URL prefix to include")
+                                      help="Tests to include: the URL of a test or directory (e.g. "
+                                      "/dom/events/), or the path of a file or directory, which can be "
+                                      "a glob. A partial name in a URL (e.g. /dom/ev) matches nothing.")
     test_selection_group.add_argument("--include-file",
-                                      help="A file listing URL prefix for tests")
+                                      help="A file listing tests to include, one per line, in the same "
+                                      "format as --include")
     test_selection_group.add_argument("--exclude", action="append",
-                                      help="URL prefix to exclude")
+                                      help="Tests to exclude, in the same format as --include")
     test_selection_group.add_argument("--exclude-file",
-                                      help="A file listing URL prefix for tests")
+                                      help="A file listing tests to exclude, one per line, in the same "
+                                      "format as --include")
     test_selection_group.add_argument("--include-manifest", type=abs_path,
                                       help="Path to manifest listing tests to include")
     test_selection_group.add_argument("--test-groups", dest="test_groups_file", type=abs_path,
