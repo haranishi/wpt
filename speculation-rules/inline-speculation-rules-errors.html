@@ -6,29 +6,35 @@
 <script>
 setup({ allow_uncaught_exception: true });
 
-promise_test(async t => {
+const inlineErrorTest = (textContent, expectedError) => async t => {
   const script = document.createElement('script');
   script.type = 'speculationrules';
-  script.textContent = 'invalid json';
+  script.textContent = textContent;
   t.add_cleanup(() => script.remove());
 
   const log = [];
   script.addEventListener('error', () => log.push('element error'));
 
   const globalError = new Promise(resolve => {
-    window.addEventListener('error', t.step_func(e => {
+    window.addEventListener('error', e => {
       e.preventDefault();
-      assert_equals(e.constructor, ErrorEvent, 'global event should be an ErrorEvent');
-      assert_equals(e.error.constructor, TypeError, 'e.error should be a TypeError');
       log.push('global error');
-      resolve();
-    }), { once: true });
+      resolve(e);
+    }, { once: true });
   });
 
   document.head.appendChild(script);
 
-  await globalError;
+  const e = await globalError;
+  assert_equals(e.constructor, ErrorEvent, 'global event should be an ErrorEvent');
+  assert_equals(e.error.constructor, expectedError, `e.error should be a ${expectedError.name}`);
   await new Promise(resolve => t.step_timeout(resolve, 0));
   assert_array_equals(log, ['global error']);
-}, 'A script with invalid JSON should report an error on the window but not fire an error event on the element');
+};
+
+promise_test(inlineErrorTest('invalid json', SyntaxError),
+  'A script with invalid JSON should report an error on the window but not fire an error event on the element');
+
+promise_test(inlineErrorTest('[]', TypeError),
+  'A script with valid JSON that is not an object should report an error on the window but not fire an error event on the element');
 </script>
