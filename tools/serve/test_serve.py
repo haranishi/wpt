@@ -9,6 +9,7 @@ import os
 import pickle
 import platform
 import socket
+import ssl
 from unittest.mock import MagicMock, patch
 from typing import Generator, Tuple
 
@@ -240,6 +241,19 @@ def test_start_websocket_h3_server():
             config=c,
             extra_handler_paths=["/extra-handlers"],
             logger=logger)
+
+
+@pytest.mark.parametrize("error, shows_hosts_help", [
+    (ssl.SSLError("PEM lib"), False),
+    (OSError("Address already in use"), True),
+])
+def test_startup_failed(error, shows_hosts_help, caplog):
+    with pytest.raises(SystemExit):
+        try:
+            raise error
+        except Exception:
+            serve.startup_failed(logger)
+    assert (serve.EDIT_HOSTS_HELP in caplog.messages) is shows_hosts_help
 
 
 def test_websocket_h3_server_listens():

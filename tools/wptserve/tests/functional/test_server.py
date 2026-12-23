@@ -2,6 +2,7 @@ import os
 import socket
 import ssl
 import unittest
+from unittest.mock import Mock
 from urllib.error import HTTPError
 
 import pytest
@@ -64,6 +65,26 @@ class TestRequestHandler(TestUsingServer):
         self.server.router.register(*route)
         resp = self.request("/test/headers", headers=headers)
         self.assertEqual(200, resp.getcode())
+
+
+@pytest.mark.parametrize("error, message", [
+    (ssl.SSLError("PEM lib"), "could not load the TLS key or certificate"),
+    (OSError("Address already in use"), "is something already using that port?"),
+])
+def test_server_start_error(error, message, caplog):
+    with pytest.raises(type(error)):
+        wptserve.server.WebTestHttpd(port=443, server_cls=Mock(side_effect=error))
+    assert f"Failed to start HTTP server on port 443; {message}" in caplog.messages
+
+
+def test_server_missing_tls_files(tmp_path):
+    key_file = tmp_path / "key"
+    certificate = tmp_path / "certificate"
+    with pytest.raises(ValueError, match="SSL key not found"):
+        wptserve.server.WebTestHttpd(use_ssl=True, key_file=key_file, certificate=certificate)
+    key_file.touch()
+    with pytest.raises(ValueError, match="SSL certificate not found"):
+        wptserve.server.WebTestHttpd(use_ssl=True, key_file=key_file, certificate=certificate)
 
 
 class TestH1TLSHandshake(TestUsingServer):

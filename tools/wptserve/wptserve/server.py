@@ -971,9 +971,9 @@ class WebTestHttpd:
 
         if use_ssl:
             if not os.path.exists(key_file):
-                raise ValueError(f"SSL certificate not found: {key_file}")
+                raise ValueError(f"SSL key not found: {key_file}")
             if not os.path.exists(certificate):
-                raise ValueError(f"SSL key not found: {certificate}")
+                raise ValueError(f"SSL certificate not found: {certificate}")
 
         try:
             self.httpd = server_cls((host, port),
@@ -992,6 +992,10 @@ class WebTestHttpd:
             self.started = False
 
             _host, self.port = self.httpd.socket.getsockname()
+        except ssl.SSLError:
+            self.logger.critical("Failed to start HTTP server on port %s; "
+                                 "could not load the TLS key or certificate" % port)
+            raise
         except Exception:
             self.logger.critical("Failed to start HTTP server on port %s; "
                                  "is something already using that port?" % port)

@@ -9,6 +9,7 @@ import logging
 import multiprocessing
 import os
 import platform
+import ssl
 import subprocess
 import sys
 import threading
@@ -1223,7 +1224,10 @@ def start_servers(logger, host, ports, paths, routes, bind_address, config,
 
 
 def startup_failed(logger):
-    logger.critical(EDIT_HOSTS_HELP)
+    # This is called from exception handlers. A TLS key or certificate that can't be
+    # loaded has nothing to do with the hosts file.
+    if not isinstance(sys.exc_info()[1], ssl.SSLError):
+        logger.critical(EDIT_HOSTS_HELP)
     sys.exit(1)
 
 
