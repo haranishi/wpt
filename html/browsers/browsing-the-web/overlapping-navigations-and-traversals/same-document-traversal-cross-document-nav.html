@@ -36,7 +36,7 @@ promise_test(async t => {
   // Never loads a different document.
   iframe.onload = t.unreached_func("load event");
   await waitForPotentialNetworkLoads(t);
-  assert_equals(iframe.contentWindow.location.search, "", "must stay on #2 (search)");
-  assert_equals(iframe.contentWindow.location.hash, "#2", "must stay on #2 (hash)");
+  assert_equals(iframe.contentWindow.location.search, "", "must stay on #1 (search)");
+  assert_equals(iframe.contentWindow.location.hash, "#1", "must stay on #1 (hash)");
 }, "same-document traversals are not canceled by cross-document navigations");
 </script>
