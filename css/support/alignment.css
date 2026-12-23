@@ -36,7 +36,6 @@
 .alignSelfLastBaseline { align-self: last baseline; }
 
 /* align-items */
-.alignItemsAuto { align-items: auto; }
 .alignItemsNormal { align-items: normal; }
 .alignItemsStretch { align-items: stretch; }
 .alignItemsStart { align-items: start; }
@@ -144,7 +143,6 @@
 .justifySelfLastBaseline { justify-self: last baseline; }
 
 /* justify-items */
-.justifyItemsAuto { justify-items: auto; }
 .justifyItemsNormal { justify-items: normal; }
 .justifyItemsStretch { justify-items: stretch; }
 .justifyItemsStart { justify-items: start; }
