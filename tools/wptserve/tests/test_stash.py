@@ -154,3 +154,41 @@ def test_delayed_dict(add_cleanup):
 
     assert [queue.get(), queue.get()] == [False, False], (
         "both instances had valid locks")
+
+
+def test_take_does_not_lose_concurrent_put():
+    """Ensure that a value stored by another request while `take` is running is
+    not removed without being returned."""
+
+    class RacingDict(dict):
+        """Runs `after_read` once, as soon as a value has been read, to stand in
+        for another request that uses the same key."""
+
+        after_read = None
+
+        def _read(self, value):
+            after_read, self.after_read = self.after_read, None
+            if after_read is not None:
+                after_read()
+            return value
+
+        def get(self, *args):
+            return self._read(super().get(*args))
+
+        def pop(self, *args):
+            return self._read(super().pop(*args))
+
+    key = "7b4b4f2e-6d5c-4b0e-9d6e-0f7c3a5d2b10"
+    stash = Stash("/")
+    stash.data = RacingDict()
+    stash.put(key, "first")
+
+    def replace_value():
+        stash.take(key)
+        stash.put(key, "second")
+
+    stash.data.after_read = replace_value
+
+    assert stash.take(key) == "first"
+    assert stash.take(key) == "second"
+    assert stash.take(key) is None
