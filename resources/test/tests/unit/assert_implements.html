@@ -19,7 +19,11 @@ test(() => {
 
 test_failure(() => {
   assert_implements(false);
-}, 'false is a falsy value');
+}, 'false is a falsy value', 'assert_implements: Feature is not implemented');
+
+test_failure(() => {
+  assert_implements(false, 'Missing feature');
+}, 'failure with a description', 'assert_implements: Missing feature');
 
 test_failure(() => {
   assert_implements(0);
