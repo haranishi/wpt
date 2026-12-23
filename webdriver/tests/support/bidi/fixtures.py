@@ -83,6 +83,7 @@ async def bidi_session(capabilities, configuration):
     except Exception:
         # Make sure we end up in a known state if something goes wrong.
         global_fixtures.get_current_session().end()
+        raise
 
 
 @pytest_asyncio.fixture
