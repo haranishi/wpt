@@ -50,7 +50,7 @@
           resolve_stuck_promise = resolve;
         });
         let last_observed_offset = scroller.scrollTop;
-        let last_update_time = performance.now;
+        let last_update_time = performance.now();
         function run_scroll_function() {
           if (scroller.scrollTop != last_observed_offset) {
             last_update_time = performance.now();
