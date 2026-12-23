@@ -5,9 +5,10 @@
   <title>CSS Test: Ignoring at-rules inside declaration blocks</title>
   <link rel="author" title="Elika J. Etemad" href="http://fantasai.inkedblade.net/contact"/>
   <link rel="help" href="http://www.w3.org/TR/CSS21/syndata.html#parsing-errors"/>
+  <link rel="help" href="https://www.w3.org/TR/css-syntax-3/#consume-block-contents"/>
   <link rel="match" href="declarations-009-ref.xht"/>
   <meta name="flags" content="invalid"/>
-  <meta name="assert" content="At-rules inside declaration blocks are parsed as malformed declarations."/>
+  <meta name="assert" content="An at-rule inside a declaration block ends at its semicolon or after its {} block, and the declarations after it still apply."/>
   <style type="text/css">
     #a {
       color: green;
@@ -19,9 +20,9 @@
       color: green;
     }
     #c {
-      color: green;
-      @media { #c { color: red !important } }
       color: red;
+      @media { #c { color: red !important } }
+      color: green;
     }
     #d {
       color: red;
