@@ -35,7 +35,7 @@
                 0,
                 location.pathname.lastIndexOf("/") + 1
             );
-            iframe.src = `http://{{hosts[][]}}:{{ports[http][0]}}${path}resources/echo-fullscreenEnabled.html`;
+            iframe.src = `http://{{hosts[alt][]}}:{{ports[http][0]}}${path}resources/echo-fullscreenEnabled.html`;
         });
 
         assert_true(
