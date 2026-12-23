@@ -8,17 +8,15 @@
 <script>
 'use strict';
 
-const gUndefinedKeyword = new CSSKeywordValue("undefined");
-
 const gValidHueInputs = [
   {hue: 180, desc: "a number", expected: CSS.deg(180)},
   {hue: CSS.deg(180), desc: 'degrees', expected: CSS.deg(180)},
   {hue: CSS.rad(1), desc: 'radians', expected: CSS.rad(1)},
   {hue: CSS.grad(81), desc: 'gradians', expected: CSS.grad(81)},
-  {hue: undefined, desc: "undefined", expected: gUndefinedKeyword},
 ];
 
 const gInvalidHueInputs = [
+  {hue: undefined, desc: "undefined"},
   {hue: CSS.px(1), desc: "css pixels"},
   {hue: CSS.em(1), desc: "css em"},
 ]
@@ -38,8 +36,8 @@ for (const {hue, desc, expected} of gValidHueInputs) {
 
 for (const {hue, desc} of gInvalidHueInputs) {
   test(() => {
-    assert_throws_dom("SyntaxError", () => new CSSHSL(hue, 0, 0));
-  }, `Constructing a CSSHSL with ${desc} for hue throws a SyntaxError.`);
+    assert_throws_js(TypeError, () => new CSSHSL(hue, 0, 0));
+  }, `Constructing a CSSHSL with ${desc} for hue throws a TypeError.`);
 }
 
 test(() => {
