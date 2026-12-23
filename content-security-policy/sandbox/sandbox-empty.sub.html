@@ -18,8 +18,9 @@
        }
     </script>
 
+    <!-- A message from the iframe would be received before this one. -->
     <iframe src="support/sandboxed-post-message-to-parent.html"
-            onload="log('PASS2')"></iframe>
+            onload="postMessage('PASS2', '*')"></iframe>
 </body>
 
 </html>
