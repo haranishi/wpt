@@ -169,9 +169,10 @@ def list_disabled(test_paths, product, **kwargs):
 
     _, test_loader = get_loader(test_paths, product, **kwargs)
 
-    for test_type, tests in test_loader.disabled_tests.items():
-        for test in tests:
-            rv.append({"test": test.id, "reason": test.disabled()})
+    for subsuite_tests in test_loader.disabled_tests.values():
+        for tests in subsuite_tests.values():
+            for test in tests:
+                rv.append({"test": test.id, "reason": test.disabled()})
     print(json.dumps(rv, indent=2))
 
 

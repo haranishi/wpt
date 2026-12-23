@@ -1,11 +1,14 @@
 # mypy: allow-untyped-calls
 
+import json
 from pathlib import Path
 from typing import List, Optional, Tuple
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
+import pytest
 from mozlog.structuredlog import StructuredLogger
 
+from .. import wptrunner
 from ..testloader import TestQueueBuilder
 from ..testrunner import StopState, TestRunnerManager
 from ..wptcommandline import TestRoot
@@ -28,6 +31,24 @@ def test_cleanup_run_loop_without_current_group() -> None:
     manager.stop_runner.assert_called_once_with(force=False)
     manager.teardown.assert_called_once_with()
     manager.parent_stop_flag.wait_for_all_managers_done.assert_called_once_with()
+
+
+def test_list_disabled(capsys: pytest.CaptureFixture[str]) -> None:
+    loader = Mock()
+    loader.disabled_tests = {
+        "": {"testharness": [Mock(id="/a.html", disabled=Mock(return_value="bug"))],
+             "reftest": [Mock(id="/b.html", disabled=Mock(return_value="flaky"))]},
+        "other": {"wdspec": [Mock(id="/c.py", disabled=Mock(return_value="unsupported"))]},
+    }
+    with patch.object(wptrunner.env, "do_delayed_imports"), \
+            patch.object(wptrunner, "get_loader", return_value=(None, loader)):
+        wptrunner.list_disabled({}, Mock())
+
+    assert json.loads(capsys.readouterr().out) == [
+        {"test": "/a.html", "reason": "bug"},
+        {"test": "/b.html", "reason": "flaky"},
+        {"test": "/c.py", "reason": "unsupported"},
+    ]
 
 
 def test_get_pause_after_test(logger: StructuredLogger) -> None:
