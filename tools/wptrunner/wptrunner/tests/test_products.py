@@ -24,6 +24,24 @@ def test_load_active_product(product):
     # test passes if it doesn't throw
 
 
+@pytest.mark.parametrize("product", ["chrome", "chromium", "edge"])
+@pytest.mark.parametrize("headless, binary_args, expected", [
+    (None, [], False),
+    (False, [], False),
+    (True, [], True),
+    (False, ["--headless=new"], True),
+])
+def test_chrome_headless_run_info(product, headless, binary_args, expected):
+    product_data = products.Product.from_product_name(product)
+    extras = product_data.run_info_extras(Mock(), headless=headless, binary_args=binary_args)
+    assert extras.get("headless", False) is expected
+
+
+def test_headless_shell_run_info():
+    product_data = products.Product.from_product_name("headless_shell")
+    assert product_data.run_info_extras(Mock(), headless=False).get("headless") is True
+
+
 @all_products("product")
 def test_load_all_products(product):
     """test every product either loads or throws ImportError"""

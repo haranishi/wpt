@@ -24,6 +24,7 @@ __wptrunner__ = {"product": "chromium",
                  "executor_kwargs": "executor_kwargs",
                  "env_extras": "env_extras",
                  "env_options": "env_options",
+                 "run_info_extras": "run_info_extras",
                  "update_properties": "update_properties",
                  "timeout_multiplier": "get_timeout_multiplier"}
 
@@ -49,6 +50,10 @@ def env_extras(**kwargs):
 
 def env_options():
     return chrome.env_options()
+
+
+def run_info_extras(logger, **kwargs):
+    return chrome.run_info_extras(logger, **kwargs)
 
 
 def update_properties():

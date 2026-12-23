@@ -3,6 +3,7 @@ from .base import WebDriverBrowser, require_arg
 from .base import get_timeout_multiplier   # noqa: F401
 from .base import cmd_arg
 from .chrome import executor_kwargs as chrome_executor_kwargs
+from .chrome import run_info_extras  # noqa: F401
 from ..executors.executorwebdriver import WebDriverCrashtestExecutor  # noqa: F401
 from ..executors.base import PytestExecutor  # noqa: F401
 from ..executors.executoredge import (  # noqa: F401
@@ -27,6 +28,7 @@ __wptrunner__ = {"product": "edge",
                  "executor_kwargs": "executor_kwargs",
                  "env_extras": "env_extras",
                  "env_options": "env_options",
+                 "run_info_extras": "run_info_extras",
                  "update_properties": "update_properties",
                  "timeout_multiplier": "get_timeout_multiplier",}
 

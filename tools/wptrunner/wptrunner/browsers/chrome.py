@@ -40,6 +40,7 @@ __wptrunner__ = {"product": "chrome",
                  "executor_kwargs": "executor_kwargs",
                  "env_extras": "env_extras",
                  "env_options": "env_options",
+                 "run_info_extras": "run_info_extras",
                  "update_properties": "update_properties",
                  "timeout_multiplier": "get_timeout_multiplier",}
 
@@ -48,6 +49,14 @@ from ..wpttest import Test
 
 def check_args(**kwargs):
     require_arg(kwargs, "webdriver_binary")
+
+
+def has_headless_arg(args):
+    return any(arg in args for arg in ("--headless", "--headless=new", "--headless=old"))
+
+
+def run_info_extras(logger, **kwargs):
+    return {"headless": bool(kwargs.get("headless")) or has_headless_arg(kwargs.get("binary_args") or [])}
 
 
 def browser_kwargs(logger, test_type, run_info_data, config, **kwargs):
@@ -241,9 +250,7 @@ def executor_kwargs(logger, test_type, test_environment, run_info_data, subsuite
     # Pass the --headless=new flag to Chrome if WPT's own --headless flag was
     # set. '--headless' should always mean the new headless mode, as the old
     # headless mode is not used anyway.
-    if kwargs["headless"] and ("--headless=new" not in chrome_options["args"] and
-                               "--headless=old" not in chrome_options["args"] and
-                               "--headless" not in chrome_options["args"]):
+    if kwargs["headless"] and not has_headless_arg(chrome_options["args"]):
         chrome_options["args"].append("--headless=new")
 
     if test_type == "wdspec":

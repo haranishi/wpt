@@ -29,6 +29,7 @@ __wptrunner__ = {"product": "headless_shell",
                  "executor_kwargs": "executor_kwargs",
                  "env_extras": "env_extras",
                  "env_options": "env_options",
+                 "run_info_extras": "run_info_extras",
                  "update_properties": "update_properties",
                  "timeout_multiplier": "get_timeout_multiplier",}
 
@@ -55,6 +56,11 @@ def env_extras(**kwargs):
 def env_options():
     return {"server_host": "127.0.0.1",
             "supports_debugger": True}
+
+
+def run_info_extras(logger, **kwargs):
+    # The shell is always headless, even without a --headless switch.
+    return {"headless": True}
 
 
 def update_properties():
