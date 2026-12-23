@@ -35,7 +35,13 @@ promise_test(async () => {
   await new Promise(requestAnimationFrame);
   assert_true(select.matches(':open'), 'The picker should be open after clicking the select.');
 
-  await test_driver.click(optionTwo);
+  // test_driver.click() on an option doesn't click it in the picker, so use
+  // real pointer input. See https://w3c.github.io/webdriver/#element-click
+  await new test_driver.Actions()
+    .pointerMove(0, 0, {origin: optionTwo})
+    .pointerDown()
+    .pointerUp()
+    .send();
   await new Promise(requestAnimationFrame);
   assert_false(select.matches(':open'), 'Picking an option should close the picker.');
 

@@ -5,6 +5,7 @@
 <script src="/resources/testharnessreport.js"></script>
 <script src="/resources/testdriver.js"></script>
 <script src="/resources/testdriver-vendor.js"></script>
+<script src="/resources/testdriver-actions.js"></script>
 
 <style>
 select, select::picker(select) {
@@ -29,7 +30,13 @@ async function pick(select, option) {
   await test_driver.click(select);
   assert_true(select.matches(':open'),
     'Select should be open after clicking it.');
-  await test_driver.click(option);
+  // test_driver.click() on an option doesn't click it in the picker, so use
+  // real pointer input. See https://w3c.github.io/webdriver/#element-click
+  await new test_driver.Actions()
+    .pointerMove(0, 0, {origin: option})
+    .pointerDown()
+    .pointerUp()
+    .send();
   assert_false(select.matches(':open'),
     'Select should be closed after picking an option.');
 }
