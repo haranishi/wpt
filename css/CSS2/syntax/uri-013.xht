@@ -6,6 +6,7 @@
   <link rel="author" title="Mozilla Corporation" href="http://mozilla.com/" />
   <link rel="help" href="http://www.w3.org/TR/CSS21/syndata.html#tokenization" />
   <link rel="help" href="http://www.w3.org/TR/CSS21/syndata.html#parsing-errors" />
+  <link rel="help" href="https://www.w3.org/TR/css-syntax-3/#consume-remnants-of-bad-url" />
   <link rel="match" href="uri-013-ref.xht"/>
   <meta name="flags" content="invalid" />
   <style type="text/css">
@@ -23,17 +24,19 @@
   #two { background-color: green; }
   </style>
   <style type="text/css">
-  /* not a URI token; the unterminated string ends at end of line, so
-     the brace never matches */
-  #three { background-color: green; }
-  #foo { background: url(foo"bar) }
+  /* not a URI token; the invalid URI token ends at the first ), so the
+     quote does not start a string and the next rule applies */
   #three { background-color: red; }
+  #foo { background: url(foo"bar) }
+  #three { background-color: green; }
   </style>
   <style type="text/css">
-  /* not a URI token; the unterminated string ends at end of line */
+  /* not a URI token; the invalid URI token ends at the first ), so the
+     second ) and } become part of an invalid selector */
+  #four { background-color: green; }
   #foo { background: url(foo"bar) }
   ) }
-  #four { background-color: green; }
+  #four { background-color: red; }
   </style>
   <style type="text/css">
   /* not a URI token; the unterminated string ends at end of line, so
@@ -69,18 +72,20 @@
   #eleven { background: url([) green; }
   </style>
   <style type="text/css">
-  /* not a URI token; brace matching should work only after invalid URI token */
-  #twelve { background: url(}{""{)}); background-color: green; }
+  /* not a URI token; the invalid URI token absorbs the first }, but ends at
+     the first ), so the second } ends the declaration block */
+  #twelve { background-color: green; background: url(}{""{)}); background-color: red; }
   </style>
   <style type="text/css">
   /* invalid URI token absorbs the [ */
   #thirteen { background: url([""); background-color: green; }
   </style>
   <style type="text/css">
-  /* not a URI token; the opening ( is never matched */
-  #fourteen { background-color: green; }
-  #foo { background: url(() }
+  /* not a URI token; the invalid URI token absorbs the second (, so it does
+     not need to be matched */
   #fourteen { background-color: red; }
+  #foo { background: url(() }
+  #fourteen { background-color: green; }
   </style>
   <!-- The next three tests test that invalid URI tokens absorb [ and { -->
   <style type="text/css">
