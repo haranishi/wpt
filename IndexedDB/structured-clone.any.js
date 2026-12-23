@@ -17,8 +17,13 @@ function describe(value) {
   let type, str;
   if (typeof value === 'object' && value) {
     type = Object.getPrototypeOf(value).constructor.name;
-    // Handle Number(-0), etc.
-    str = Object.is(value.valueOf(), -0) ? '-0' : String(value);
+    if (value instanceof Date) {
+      // String(value) depends on the time zone.
+      str = value.toISOString();
+    } else {
+      // Handle Number(-0), etc.
+      str = Object.is(value.valueOf(), -0) ? '-0' : String(value);
+    }
   } else {
     type = typeof value;
     // Handle primitive -0.
