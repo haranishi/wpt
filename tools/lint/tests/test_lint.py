@@ -18,6 +18,14 @@ def _mock_lint(name, **kwargs):
     return mock.patch(lint_mod.__name__ + "." + name, wraps=wrapped, **kwargs)
 
 
+def test_git_ignore_outside_repository(tmp_path, monkeypatch, capfd):
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
+    (tmp_path / "lint.ignore").touch()
+    args = create_parser().parse_args(["--repo-root", str(tmp_path), "--all"])
+    assert lint_mod.main(**vars(args)) == 0
+    assert capfd.readouterr().err == ""
+
+
 def test_filter_ignorelist_errors():
     ignorelist = {
         'CONSOLE': {

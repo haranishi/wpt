@@ -23,6 +23,7 @@ from ..ci.tc.github_checks_output import get_gh_checks_outputter, GitHubChecksOu
 from ..gitignore.gitignore import PathFilter
 from ..wpt import testfiles
 from ..manifest.mputil import max_parallelism
+from ..manifest.utils import git
 from ..manifest.vcs import walk
 
 from ..manifest.sourcefile import SourceFile, js_meta_re, python_meta_re, space_chars, get_any_variants
@@ -201,15 +202,18 @@ def check_tentative_directories(repo_root: Text, path: Text) -> List[rules.Error
 
 
 def check_git_ignore(repo_root: Text, paths: List[Text]) -> List[rules.Error]:
+    if git(repo_root) is None:
+        return []
+
     errors = []
 
     with tempfile.TemporaryFile('w+', newline='') as f:
         for path in paths:
-            f.write('%s\n' % os.path.join(repo_root, path))
+            f.write('%s\n' % path)
         f.seek(0)
         try:
             matches = subprocess.check_output(
-                ["git", "check-ignore", "--verbose", "--no-index", "--stdin"], stdin=f)
+                ["git", "check-ignore", "--verbose", "--no-index", "--stdin"], cwd=repo_root, stdin=f)
             for match in matches.strip().split(b'\n'):
                 match_filter, path_bytes = match.split()
                 _, _, filter_string = match_filter.split(b':')
