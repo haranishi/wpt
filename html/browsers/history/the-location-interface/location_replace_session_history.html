@@ -8,11 +8,40 @@
   <body>
     <div id="log"></div>
     <script>
-      var t = async_test();
-      t.step(() => {
-          let i = document.createElement('iframe');
-          i.src = "resources/iframe_location_replace.html";
-          document.body.appendChild(i);
+      promise_test(async t => {
+        const iframe = document.createElement("iframe");
+        iframe.src = "resources/blank.html?1";
+        const loaded = new Promise(resolve => iframe.onload = resolve);
+        document.body.appendChild(iframe);
+        await loaded;
+        // Navigating before the load event has finished would replace the entry.
+        await new Promise(resolve => t.step_timeout(resolve, 0));
+
+        // Wait for the URL instead of an event, so that it doesn't matter
+        // whether a history traversal reloads the document or restores it.
+        const waitForPage = search => t.step_wait(
+          () => iframe.contentWindow.location.search === search &&
+                iframe.contentDocument.readyState === "complete",
+          `page ${search} should be loaded`);
+        const url = search => new URL(`resources/blank.html${search}`, location).href;
+
+        iframe.contentWindow.location.href = url("?2");
+        await waitForPage("?2");
+        iframe.contentWindow.history.back();
+        await waitForPage("?1");
+
+        const historyLength = iframe.contentWindow.history.length;
+        iframe.contentWindow.location.replace(url("?3"));
+        await waitForPage("?3");
+        assert_equals(iframe.contentWindow.history.length, historyLength,
+                      "location.replace() should not add an entry");
+
+        // The entry after the replaced one is still there.
+        iframe.contentWindow.history.forward();
+        await waitForPage("?2");
+        // The replaced entry isn't.
+        iframe.contentWindow.history.back();
+        await waitForPage("?3");
       });
     </script>
   </body>
