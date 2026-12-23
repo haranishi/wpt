@@ -17,10 +17,10 @@
 .item { writing-mode: vertical-lr; }
 
 .minmax-100-200 { grid: minmax(100px, 200px) / auto; }
-.minmax-auto-200 { grid: minmax(100px, 200px) / auto; }
+.minmax-auto-200 { grid: minmax(auto, 200px) / auto; }
 .minmax-auto-100 { grid: minmax(auto, 100px) / auto; }
 .minmax-100-auto { grid: minmax(100px, auto) / auto; }
-.minmax-100-fitcontent { grid: minmax(100px, fit-content) / auto; }
+.fitcontent-200 { grid: fit-content(200px) / auto; }
 .minmax-100-1fr { grid: minmax(100px, 1fr) / auto; }
 </style>
 <script src="/resources/testharness.js"></script>
@@ -61,15 +61,15 @@
     <div class="item" data-expected-width="100" data-expected-height="100">XXX XX X XXX XX X</div>
 </div>
 
-<pre>rows: minmax(100px, fit-content)</pre>
+<pre>rows: fit-content(200px)</pre>
 
-<div class="grid minmax-auto-fitcontent" data-expected-width="75" data-expected-height="150">
+<div class="grid fitcontent-200" data-expected-width="75" data-expected-height="150">
     <div class="item" data-expected-width="75" data-expected-height="150">XXX XX X XXX XX X</div>
 </div>
 
 <pre>rows: minmax(100px, 1fr)</pre>
 
-<div class="grid minmax-auto-1fr" data-expected-width="75" data-expected-height="150">
+<div class="grid minmax-100-1fr" data-expected-width="75" data-expected-height="150">
     <div class="item" data-expected-width="75" data-expected-height="150">XXX XX X XXX XX X</div>
 </div>
 
