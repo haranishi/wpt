@@ -31,7 +31,8 @@ promise_test(async test => {
 
   // Clear-Site-Data must cause the pending fetch promise to reject.
   const fetch_promise = promise_rejects_js(
-    test, TypeError, frame.contentWindow.fetch('waituntil-forever'));
+    test, frame.contentWindow.TypeError,
+    frame.contentWindow.fetch('waituntil-forever'));
 
   const event_watcher = new EventWatcher(
     test, frame.contentWindow.navigator.serviceWorker, 'controllerchange');
