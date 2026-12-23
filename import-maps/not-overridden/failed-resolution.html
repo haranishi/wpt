@@ -7,6 +7,9 @@
 </head>
 <body>
 <script type="module">
+// The tests are only defined once the imports below have settled. That can be
+// after the load event, when the harness would stop at the first result.
+setup({explicit_done: true});
 const log = [];
 // Import specifiers that were not yet mapped.
 try {
@@ -52,6 +55,7 @@ test_loaded(
   ["log:a"],
   "Rules for failed resolution are not dropped"
 );
+done();
 </script>
 </body>
 </html>
