@@ -81,6 +81,7 @@ async_test(t => {
   const form = document.createElement("form");
   const button = document.createElement("button");
   form.appendChild(button);
+  document.body.appendChild(form);
 
   form.addEventListener("submit", t.step_func_done(ev => {
     ev.preventDefault();
