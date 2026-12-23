@@ -14,6 +14,10 @@ test(() => {
 
   assert_throws_dom("SyntaxError", () => { f(); });
 }, "Violated assertion nested in `assert_throws_dom`.");
+
+test(() => {
+  assert_throws_dom("QuotaExceededError", () => { throw new DOMException(); });
+}, "QuotaExceededError passed by name.");
 </script>
 <script type="text/json" id="expected">
 {
@@ -26,6 +30,12 @@ test(() => {
     {
       "message": "assert_true: Trivial assertion. expected true got false",
       "name": "Violated assertion nested in `assert_throws_dom`.",
+      "properties": {},
+      "status_string": "FAIL"
+    },
+    {
+      "message": "Test bug: QuotaExceededError needs to be tested for using assert_throws_quotaexceedederror()",
+      "name": "QuotaExceededError passed by name.",
       "properties": {},
       "status_string": "FAIL"
     }
@@ -46,6 +56,15 @@ test(() => {
       "args": [
         "false",
         "\"Trivial assertion.\""
+      ],
+      "status": 1
+    },
+    {
+      "assert_name": "assert_throws_dom",
+      "test": "QuotaExceededError passed by name.",
+      "args": [
+        "\"QuotaExceededError\"",
+        "function \"() => { throw new DOMException(); }\""
       ],
       "status": 1
     }

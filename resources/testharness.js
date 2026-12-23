@@ -2409,7 +2409,7 @@
                 name = code_name_map[type];
                 required_props.code = type;
             } else if (typeof type === "string") {
-                if (name === "QuotaExceededError") {
+                if (type === "QuotaExceededError") {
                     throw new AssertionError('Test bug: QuotaExceededError needs to be tested for using assert_throws_quotaexceedederror()');
                 }
                 name = type in codename_name_map ? codename_name_map[type] : type;
