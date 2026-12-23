@@ -49,8 +49,9 @@ let empty_blob = new Blob([]);
 checkFetchResponse(URL.createObjectURL(empty_blob), "", "", 0,
                   "Fetching URL.createObjectURL(empty_blob) is OK");
 
-let empty_type_blob = new Blob([], {type: ""});
-checkFetchResponse(URL.createObjectURL(empty_type_blob), "", "", 0,
+// This blob has data to make sure that its type isn't sniffed.
+let empty_type_blob = new Blob(["Blob's data"], {type: ""});
+checkFetchResponse(URL.createObjectURL(empty_type_blob), "Blob's data", "", empty_type_blob.size,
                   "Fetching URL.createObjectURL(empty_type_blob) is OK");
 
 let empty_data_blob = new Blob([], {type: "text/plain"});
