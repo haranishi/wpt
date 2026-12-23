@@ -7,18 +7,18 @@
   var t = async_test();
   started = false;
   pages = []
-  timer = null;
-  start_test_wait = t.step_func(
+  timer = setInterval(
     function() {
-      clearTimeout(timer);
-      timer = setTimeout(t.step_func(
+      if (pages.length < 2)
+        return;
+      clearInterval(timer);
+      setTimeout(t.step_func(
         function() {
           assert_array_equals(pages, [4, 2], "Pages opened during history navigation");
           t.done();
         }
       ), 500);
-    }
-  );
+    }, 50);
   t.step(function() {win = window.open("history_entry.html?urls=history_entry.html,history_entry.html,traverse_the_history_1-1.html");
   t.add_cleanup(() => { win.close() });
 });
